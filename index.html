@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador · Café Central</title>
+<style>
+  :root {
+    --fondo: #fbf5ec;
+    --tarjeta: #ffffff;
+    --texto: #3b2a20;
+    --suave: #6e5646;
+    --acento: #b5562b;
+    --acento-oscuro: #8f3f1c;
+    --linea: #ead9c4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: linear-gradient(160deg, #8f3f1c, #c8743f);
+    color: #fff; text-align: center;
+    padding: 40px 16px 48px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 2.4rem; line-height: 1.2; }
+  header p { margin: 0 auto; max-width: 30em; font-size: 1.1rem; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+  section { padding-top: 32px; }
+  h2 { font-size: 1.6rem; margin: 0 0 16px; color: var(--acento-oscuro); }
+
+  .tarjeta {
+    background: var(--tarjeta);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  /* Formulario */
+  .campo { margin-bottom: 18px; }
+  .campo:last-of-type { margin-bottom: 0; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; }
+  select, input {
+    width: 100%;
+    font: inherit; color: var(--texto);
+    background: var(--fondo);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 48px;
+  }
+  select:focus, input:focus {
+    outline: 3px solid rgba(181, 86, 43, 0.35);
+    border-color: var(--acento);
+  }
+  .nota { margin: 14px 0 0; color: var(--suave); font-size: 16px; }
+
+  /* Cotización */
+  .cifras { list-style: none; margin: 0; padding: 0; }
+  .cifras li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 14px 0; border-bottom: 1px dashed var(--linea);
+  }
+  .cifras li:last-child { border-bottom: 0; }
+  .precio { font-weight: 700; color: var(--acento-oscuro); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cifras .total { font-size: 1.35rem; font-weight: 700; }
+  .cifras .total .precio { font-size: 1.6rem; }
+  .detalle { margin: 0 0 4px; color: var(--suave); font-size: 16px; }
+
+  .aviso {
+    margin: 0;
+    background: #fdf0e6;
+    border-left: 4px solid var(--acento);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-weight: 700;
+    color: var(--acento-oscuro);
+  }
+  [hidden] { display: none !important; }
+
+  footer {
+    text-align: center; color: var(--suave);
+    padding: 24px 16px 40px; font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Café Central</h1>
+  <p>Cotizador de desayunos para oficinas</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Datos</h2>
+    <div class="tarjeta">
+      <div class="campo">
+        <label for="paquete">Paquete</label>
+        <select id="paquete">
+          <option value="8">Básico · $8.00 por persona</option>
+          <option value="12">Completo · $12.00 por persona</option>
+          <option value="15">Ejecutivo · $15.00 por persona</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="personas">Número de personas</label>
+        <input id="personas" type="number" min="1" step="1" inputmode="numeric" placeholder="Por ejemplo, 12">
+      </div>
+      <p class="nota">Desde 20 personas: 10 % de descuento.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cotización</h2>
+    <div class="tarjeta" aria-live="polite">
+      <p id="aviso" class="aviso">Escribe un número de personas mayor que 0.</p>
+      <div id="resultado" hidden>
+        <p id="detalle" class="detalle"></p>
+        <ul class="cifras">
+          <li><span>Subtotal</span><span id="subtotal" class="precio"></span></li>
+          <li><span id="etiqueta-descuento">Descuento (10 %)</span><span id="descuento" class="precio"></span></li>
+          <li class="total"><span>Total</span><span id="total" class="precio"></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© Café Central</footer>
+
+<script>
+  // Precios en dólares por persona. El cálculo se hace en centavos enteros
+  // para evitar errores de redondeo.
+  var PORCENTAJE_DESCUENTO = 10;
+  var MINIMO_DESCUENTO = 20;
+
+  var paquete = document.getElementById("paquete");
+  var personas = document.getElementById("personas");
+  var aviso = document.getElementById("aviso");
+  var resultado = document.getElementById("resultado");
+
+  function dinero(centavos) {
+    return "$" + (centavos / 100).toFixed(2);
+  }
+
+  function calcular() {
+    var texto = personas.value.trim();
+
+    // Solo números enteros mayores que 0.
+    if (!/^\d+$/.test(texto) || parseInt(texto, 10) < 1) {
+      aviso.hidden = false;
+      resultado.hidden = true;
+      ["detalle", "subtotal", "descuento", "total"].forEach(function (id) {
+        document.getElementById(id).textContent = "";
+      });
+      return;
+    }
+
+    var n = parseInt(texto, 10);
+    var precioCentavos = parseInt(paquete.value, 10) * 100;
+    var subtotal = precioCentavos * n;
+    var descuento = n >= MINIMO_DESCUENTO ? Math.round(subtotal * PORCENTAJE_DESCUENTO / 100) : 0;
+    var total = subtotal - descuento;
+
+    var nombre = paquete.options[paquete.selectedIndex].text.split(" · ")[0];
+    document.getElementById("detalle").textContent =
+      nombre + " · " + n + (n === 1 ? " persona" : " personas") + " × " + dinero(precioCentavos);
+    document.getElementById("subtotal").textContent = dinero(subtotal);
+    document.getElementById("descuento").textContent = descuento > 0 ? "−" + dinero(descuento) : dinero(0);
+    document.getElementById("etiqueta-descuento").textContent =
+      descuento > 0 ? "Descuento (10 %)" : "Descuento (desde 20 personas)";
+    document.getElementById("total").textContent = dinero(total);
+
+    aviso.hidden = true;
+    resultado.hidden = false;
+  }
+
+  paquete.addEventListener("change", calcular);
+  personas.addEventListener("input", calcular);
+  calcular();
+</script>
+
+</body>
+</html>
