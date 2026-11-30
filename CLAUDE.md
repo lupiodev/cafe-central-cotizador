@@ -12,7 +12,7 @@ Cotizador de desayunos para oficinas de Café Central. Lo usa el equipo desde la
 |-----------|---------|
 | Básico    | $8.00   |
 | Completo  | $12.00  |
-| Ejecutivo | $15.00  |
+| Ejecutivo | $16.00  |
 
 - En `index.html` cada precio aparece dos veces en su `<option>`: en `value` (número entero, el que se usa para calcular) y en el texto visible (`$8.00 por persona`). Si cambias un precio, cambia los dos y confirma con:
   ```bash
@@ -42,6 +42,6 @@ Abre `index.html` en el panel del navegador y comprueba estos casos (todos deben
 
 - 10 personas, Completo → total $120.00
 - 25 personas, Básico → subtotal $200.00, descuento $20.00, total $180.00
-- 20 personas, Ejecutivo → subtotal $300.00, descuento $30.00, total $270.00
+- 20 personas, Ejecutivo → subtotal $320.00, descuento $32.00, total $288.00
 - 0 personas → aviso, sin total
 - Recargar la página → sigue calculando bien y la consola no muestra errores.
